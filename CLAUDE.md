@@ -273,18 +273,22 @@ at a version Hackage has.
 - `.gitlab-ci.yml`: GitLab CI on x86_64-linux runners. `checks` runs
   `nix flake check --all-systems`, which builds x86_64-linux's checks, and
   builds the packages of x86_64-linux and aarch64-linux, whose tests run in
-  their checkPhase; `pins` runs `nix run .#check-pins` (`nix/pins.nix`):
-  every input of ours locked at a commit on GitHub master, so that it fails
-  until a branch's dependencies are merged, published and locked there;
-  `publish-check` runs `nix run .#publish-releases -- --check`, the release
-  job's script short of the upload, so that a package that couldn't be
-  released doesn't merge; `publish-github`, on master once those passed,
-  pushes master to the public GitHub repository; `release` then releases the
-  release tags merged into master (`nix run .#publish-releases`): each must
-  be signed with the release signing key and name its commit's version, a
-  pre-release goes to Hackage as its version's candidate and a release to
-  the index, each with its documentation, and then the tags go to GitHub.
-  Tags get no pipeline of their own.
+  their checkPhase; `aarch64-darwin` builds that system's package and
+  conformance runner, then every one of its checks with
+  `nix flake check --system aarch64-darwin --max-jobs 0`, on the runners'
+  remote builder, a Mac; `pins` runs `nix run .#check-pins`
+  (`nix/pins.nix`): every input of ours locked at a commit on GitHub master,
+  so that it fails until a branch's dependencies are merged, published and
+  locked there; `publish-check` runs
+  `nix run .#publish-releases -- --check`, the release job's script short of
+  the upload, so that a package that couldn't be released doesn't merge;
+  `publish-github`, on master once those passed, pushes master to the public
+  GitHub repository; `release` then releases the release tags merged into
+  master (`nix run .#publish-releases`): each must be signed with the
+  release signing key and name its commit's version, a pre-release goes to
+  Hackage as its version's candidate and a release to the index, each with
+  its documentation, and then the tags go to GitHub. Tags get no pipeline of
+  their own.
 
 ## Conventions
 
